@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figma Master Guide - Full Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0f0f0f; color: #e6e6e6; font-family: 'Inter', sans-serif; }
+        .card { background-color: #1a1a1a; border: 1px solid #333; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { border-color: #18a0fb; transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.5); }
+        .key { background: #2a2a2a; border: 1px solid #444; border-radius: 6px; padding: 4px 8px; font-family: monospace; color: #18a0fb; font-size: 0.75rem; }
+        .btn-filter, .btn-type { background: #1a1a1a; border: 1px solid #333; transition: all 0.2s; color: #888; }
+        .btn-filter.active, .btn-type.active { background: #18a0fb; color: white; border-color: #18a0fb; }
+        .tag-tool { color: #ff7262; }
+        .tag-shortcut { color: #18a0fb; }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-12 text-center">
+            <h1 class="text-5xl font-black mb-4 tracking-tighter italic">FIGMA <span class="text-[#18a0fb]">CHEATSHEET</span></h1>
+            
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-8">
+                <input type="text" id="searchInput" placeholder="¿Qué necesitas hacer? (ej. Duplicar)" 
+                       class="w-full max-w-md px-6 py-3 rounded-xl bg-[#1a1a1a] border border-[#333] focus:outline-none focus:border-[#18a0fb] shadow-2xl">
+                
+                <div id="typeFilterContainer" class="flex p-1 bg-[#1a1a1a] border border-[#333] rounded-xl">
+                    <button class="btn-type px-6 py-2 rounded-lg text-sm font-bold active" data-type="Todo">Todo</button>
+                    <button class="btn-type px-6 py-2 rounded-lg text-sm font-bold" data-type="Shortcut">Shortcuts</button>
+                    <button class="btn-type px-6 py-2 rounded-lg text-sm font-bold" data-type="Herramienta">Herramientas</button>
+                </div>
+            </div>
+            
+            <div id="filterContainer" class="flex flex-wrap justify-center gap-2">
+                <button class="btn-filter px-4 py-2 rounded-full text-[11px] font-black uppercase tracking-widest active" data-category="Todos">Todos</button>
+            </div>
+        </header>
+
+        <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            </div>
+    </div>
+
+    <script>
+        const data = [
+            // TOP 20 SHORTCUTS
+            { name: "Mover / Mano", type: "Shortcut", key: "V / H", category: "Esencial" },
+            { name: "Duplicar", type: "Shortcut", key: "Cmd/Ctrl + D", category: "Edición" },
+            { name: "Renombrar", type: "Shortcut", key: "Cmd/Ctrl + R", category: "Organización" },
+            { name: "Auto Layout", type: "Shortcut", key: "Shift + A", category: "Layout" },
+            { name: "Crear Componente", type: "Shortcut", key: "Alt+Cmd/Ctrl+K", category: "Componentes" },
+            { name: "Ocultar Interfaz", type: "Shortcut", key: "Cmd/Ctrl + \\", category: "Vista" },
+            { name: "Frame (Marco)", type: "Shortcut", key: "F", category: "Esencial" },
+            { name: "Texto", type: "Shortcut", key: "T", category: "Esencial" },
+            { name: "Formas (Rect/Circ/Lin)", type: "Shortcut", key: "R / O / L", category: "Esencial" },
+            { name: "Cuentagotas", type: "Shortcut", key: "I", category: "Estilo" },
+            { name: "Agrupar", type: "Shortcut", key: "Cmd/Ctrl + G", category: "Organización" },
+            { name: "Desagrupar", type: "Shortcut", key: "Cmd/Ctrl+Shift+G", category: "Organización" },
+            { name: "Copiar/Pegar Estilo", type: "Shortcut", key: "Alt+Cmd/Ctrl+C / V", category: "Estilo" },
+            { name: "Buscador Rápido", type: "Shortcut", key: "Cmd/Ctrl + /", category: "Utilidad" },
+            { name: "Voltear Objeto", type: "Shortcut", key: "Shift + H / V", category: "Edición" },
+            { name: "Panel de Assets", type: "Shortcut", key: "Alt + 2", category: "Navegación" },
+            { name: "Panel de Capas", type: "Shortcut", key: "Alt + 1", category: "Navegación" },
+            { name: "Seleccionar Padre", type: "Shortcut", key: "Shift + Enter", category: "Jerarquía" },
+            { name: "Seleccionar Hijo", type: "Shortcut", key: "Enter", category: "Jerarquía" },
+            { name: "Colocar Imagen", type: "Shortcut", key: "Cmd/Ctrl+Shift+K", category: "Edición" },
+
+            // HERRAMIENTAS Y FUNCIONES
+            { name: "Auto Layout (Sistema)", type: "Herramienta", key: "Propiedad Dinámica", category: "Layout" },
+            { name: "Components", type: "Herramienta", key: "Main Library", category: "Componentes" },
+            { name: "Variants", type: "Herramienta", key: "Component Sets", category: "Componentes" },
+            { name: "Variables (Tokens)", type: "Herramienta", key: "Local Variables", category: "Sistema" },
+            { name: "Constraints", type: "Herramienta", key: "Resizing", category: "Layout" },
+            { name: "Styles (Color/Texto)", type: "Herramienta", key: "Design Panel", category: "Estilo" },
+            { name: "Smart Animate", type: "Herramienta", key: "Prototype Tab", category: "Animación" },
+            { name: "Prototyping", type: "Herramienta", key: "Interacciones", category: "Animación" },
+            { name: "Boolean Operations", type: "Herramienta", key: "Union/Subtract", category: "Edición" },
+            { name: "Layout Grids", type: "Herramienta", key: "Grillas/Columnas", category: "Layout" },
+            { name: "Masks (Máscaras)", type: "Herramienta", key: "Cmd/Ctrl+Alt+M", category: "Edición" },
+            { name: "Plugins", type: "Herramienta", key: "Comunidad", category: "Utilidad" },
+            { name: "Sections", type: "Herramienta", key: "Shift + S", category: "Organización" },
+            { name: "Dev Mode", type: "Herramienta", key: "Shift + D", category: "Desarrollo" },
+            { name: "Library Sync", type: "Herramienta", key: "Publishing", category: "Sistema" }
+        ];
+
+        const grid = document.getElementById('grid');
+        const searchInput = document.getElementById('searchInput');
+        const filterContainer = document.getElementById('filterContainer');
+        const typeFilterContainer = document.getElementById('typeFilterContainer');
+        
+        let currentCategory = "Todos";
+        let currentType = "Todo";
+
+        const categories = [...new Set(data.map(item => item.category))];
+        categories.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = "btn-filter px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest";
+            btn.textContent = cat;
+            btn.dataset.category = cat;
+            filterContainer.appendChild(btn);
+        });
+
+        function render() {
+            grid.innerHTML = "";
+            const filtered = data.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchInput.value.toLowerCase());
+                const matchesCategory = currentCategory === "Todos" || item.category === currentCategory;
+                const matchesType = currentType === "Todo" || item.type === currentType;
+                return matchesSearch && matchesCategory && matchesType;
+            });
+
+            filtered.forEach(item => {
+                grid.innerHTML += `
+                    <div class="card p-6 rounded-2xl flex flex-col justify-between h-44">
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="text-[10px] font-black uppercase tracking-tighter ${item.type === 'Herramienta' ? 'tag-tool' : 'tag-shortcut'}">${item.type}</span>
+                                <span class="text-[9px] bg-black px-2 py-1 rounded text-gray-500 font-bold border border-[#333]">${item.category}</span>
+                            </div>
+                            <h3 class="font-bold text-lg text-white leading-tight">${item.name}</h3>
+                        </div>
+                        <div class="mt-4">
+                            <span class="key">${item.key}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        typeFilterContainer.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                document.querySelectorAll('.btn-type').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentType = e.target.dataset.type;
+                render();
+            }
+        });
+
+        filterContainer.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentCategory = e.target.dataset.category;
+                render();
+            }
+        });
+
+        searchInput.addEventListener('input', render);
+        render();
+    </script>
+</body>
+</html>
